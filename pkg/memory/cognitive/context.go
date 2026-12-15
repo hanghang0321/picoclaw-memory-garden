@@ -38,6 +38,19 @@ func (m *Manager) Assemble(ctx context.Context, s Scope, text string, budget int
 	if budget < 80 {
 		return "", nil
 	}
+	// A transient emotional turn may use confirmed style preferences, but
+	// never search other history or send the query to an embedding service.
+	if EmotionSignal(text) && !(s.Sensitive && m.cfg.EmotionalMemory) {
+		return m.AssembleResponse(ctx, s, text, budget)
+	}
+	style, err := m.AssembleResponse(ctx, s, text, min(budget, max(144, budget/3)))
+	if err != nil {
+		return "", err
+	}
+	budget -= Estimate(style)
+	if budget < 80 {
+		return style, nil
+	}
 	core, err := m.List(ctx, s, Query{Type: Core, Limit: 32})
 	if err != nil {
 		return "", err
@@ -51,7 +64,7 @@ func (m *Manager) Assemble(ctx context.Context, s Scope, text string, budget int
 		return "", err
 	}
 	rows, err := m.Search(ctx, s, Query{Text: text, Budget: budget})
-	if err != nil && len(core)+len(pinned) == 0 {
+	if err != nil && len(core)+len(pinned) == 0 && style == "" {
 		return "", err
 	}
 	// An open-ended recap needs a date range even when the question and
@@ -95,6 +108,11 @@ func (m *Manager) Assemble(ctx context.Context, s Scope, text string, budget int
 			left = min(room, max(192, left))
 		}
 		for _, x := range group {
+			// Free-text search and pinning must not bypass scene selection,
+			// current-turn overrides or the review step for indirect signals.
+			if responseRecord(x) || x.Feedback != "" {
+				continue
+			}
 			if x.Status != "active" || seen[x.ID] || seen[x.Content] || suspicious(x.Content) || Sensitive(x.Content) {
 				continue
 			}
@@ -115,7 +133,7 @@ func (m *Manager) Assemble(ctx context.Context, s Scope, text string, budget int
 		}
 	}
 	if len(seen) == 0 {
-		return "", nil
+		return style, nil
 	}
-	return b.String(), nil
+	return style + b.String(), nil
 }

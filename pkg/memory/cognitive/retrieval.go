@@ -52,7 +52,7 @@ func (m *Manager) search(ctx context.Context, s Scope, q Query, localReadOnly bo
 			return nil, err
 		}
 	}
-	rows, err := m.candidates(ctx, s, q)
+	rows, err := m.retrievalCandidates(ctx, s, q)
 	if err != nil {
 		return nil, err
 	}

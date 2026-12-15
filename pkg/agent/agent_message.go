@@ -20,14 +20,14 @@ func (al *AgentLoop) buildContinuationTarget(msg bus.InboundMessage) (*continuat
 		return nil, nil
 	}
 
-	route, _, err := al.resolveMessageRoute(msg)
+	route, agent, err := al.resolveMessageRoute(msg)
 	if err != nil {
 		return nil, err
 	}
 	allocation := al.allocateRouteSession(route, msg)
 
 	return &continuationTarget{
-		SessionKey: resolveScopeKey(allocation.SessionKey, msg.SessionKey),
+		SessionKey: routedMemoryKey(agent, allocation.SessionKey, msg),
 		Channel:    msg.Channel,
 		ChatID:     msg.ChatID,
 	}, nil
@@ -155,7 +155,7 @@ func (al *AgentLoop) processMessage(ctx context.Context, msg bus.InboundMessage)
 
 	// Resolve session key from the route allocation, while preserving explicit
 	// agent-scoped keys supplied by the caller.
-	scopeKey := resolveScopeKey(allocation.SessionKey, msg.SessionKey)
+	scopeKey := routedMemoryKey(agent, allocation.SessionKey, msg)
 	sessionKey := scopeKey
 
 	// Reset message-tool state for this round so we don't skip publishing due to a previous round.

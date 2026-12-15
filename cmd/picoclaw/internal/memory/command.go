@@ -51,6 +51,8 @@ func NewMemoryCommand() *cobra.Command {
 		return cmd
 	}
 	add("status", "显示配置状态及授权范围内的条数", 0)
+	add("style 消息", "在本机预览这句话适用的回答偏好，不保存输入，不调用模型", 1)
+	add("prefer 偏好", "保存明确的长期回答偏好，如「以后技术问题请详细解答」", 1)
 	for _, c := range []*cobra.Command{
 		add("list", "按事件时间倒序查看记忆", 0), add("search 查询", "检索相关记忆", 1),
 	} {
@@ -200,7 +202,7 @@ func (o *options) run(cmd *cobra.Command, args []string) error {
 	}
 	if s.Session != "" {
 		switch cmd.Name() {
-		case "list", "search", "add", "inspect", "versions", "update", "forget", "pin", "unpin", "approve", "reject", "undo", "migrate", "history", "plan", "unschedule":
+		case "list", "search", "add", "prefer", "inspect", "versions", "update", "forget", "pin", "unpin", "approve", "reject", "undo", "migrate", "history", "plan", "unschedule":
 		default:
 			return errors.New("该命令操作整个分区，无法限定 --session")
 		}
@@ -232,6 +234,11 @@ func (o *options) run(cmd *cobra.Command, args []string) error {
 		return out.Encode(map[string]any{"dry_run": !o.apply, "days": o.days, "count": count})
 	}
 	db := cognitive.DBPath(s.Workspace)
+	if cmd.Name() == "style" {
+		if _, err := os.Stat(db); errors.Is(err, os.ErrNotExist) {
+			return out.Encode([]cognitive.ResponsePreference{})
+		}
+	}
 	if cmd.Name() == "status" {
 		if _, err := os.Stat(db); errors.Is(err, os.ErrNotExist) {
 			return out.Encode(status(cfg, false, 0))
@@ -280,6 +287,21 @@ func readText(cmd *cobra.Command, arg string) (string, error) {
 func (o *options) execute(ctx context.Context, m *cognitive.Manager, s cognitive.Scope, cfg cognitive.Config, cmd *cobra.Command, args []string) (any, error) {
 	action := cmd.Name()
 	switch action {
+	case "style":
+		return m.ResponsePreferences(ctx, s, args[0])
+	case "prefer":
+		if !cfg.Enabled {
+			return nil, errors.New("请先在配置中启用 memory.enabled")
+		}
+		text, err := readText(cmd, args[0])
+		if err != nil {
+			return nil, err
+		}
+		rows, err := m.SetResponsePreferences(ctx, cognitive.Turn{Scope: s, User: text, Source: "cli:" + rand.Text()})
+		if errors.Is(err, cognitive.ErrInvalid) {
+			return nil, errors.New("未识别到可以保存的明确偏好，请尝试「以后技术问题请详细解答」")
+		}
+		return rows, err
 	case "status":
 		n, err := m.Count(ctx, s)
 		return status(cfg, true, n), err

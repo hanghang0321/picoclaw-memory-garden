@@ -531,12 +531,12 @@ func (al *AgentLoop) runAgentLoop(
 	opts processOptions,
 ) (string, error) {
 	opts = normalizeProcessOptions(opts)
-	partitionMemory(agent, &opts)
 	var err error
 	opts, err = resolveTurnProfileOptions(al.GetConfig(), opts)
 	if err != nil {
 		return "", err
 	}
+	styleScope := partitionMemory(agent, &opts)
 	// Record last channel for heartbeat notifications (skip internal channels and cli)
 	if opts.Dispatch.Channel() != "" &&
 		opts.Dispatch.ChatID() != "" &&
@@ -564,6 +564,7 @@ func (al *AgentLoop) runAgentLoop(
 		newTurnContext(opts.Dispatch.InboundContext, opts.Dispatch.RouteResult, opts.Dispatch.SessionScope),
 	)
 	ts := newTurnState(agent, opts, turnScope)
+	ts.styleScope = styleScope
 	if agent.Memory != nil {
 		defer agent.Memory.EndTask(memoryScope(agent, opts))
 	}
@@ -575,7 +576,7 @@ func (al *AgentLoop) runAgentLoop(
 	if result.status == TurnEndStatusAborted {
 		return "", nil
 	}
-	if agent.Memory != nil && !opts.NoHistory && result.status == TurnEndStatusCompleted {
+	if agent.Memory != nil && (!opts.NoHistory || ts.styleScope != nil) && result.status == TurnEndStatusCompleted {
 		ts.observeMemory(result.finalContent)
 	}
 

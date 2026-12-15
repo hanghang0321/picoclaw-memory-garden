@@ -10,7 +10,7 @@
 
 <p align="center">
   <strong>Our little tomato plant goes by Poppy now. Let’s get it right tomorrow, too. 🍅</strong><br>
-  <a href="#try">Try it locally</a> · <a href="#grow">Use it in chat</a> · <a href="#privacy">Privacy &amp; deletion</a> · <a href="#tests">Benchmarks</a>
+  <a href="#try">Try it locally</a> · <a href="#grow">Use it in chat</a> · <a href="#style">Reply preferences</a> · <a href="#privacy">Privacy &amp; deletion</a> · <a href="#tests">Benchmarks</a>
 </p>
 
 An **unofficial, open-source fork** of [Sipeed’s PicoClaw](https://github.com/sipeed/picoclaw) with local memory you can read, correct, and erase. Start a fresh chat and pick up a thread you left yesterday.
@@ -93,6 +93,27 @@ Use an ID from `list`. These commands target your configured workspace. Read the
 
 </details>
 
+<a id="style"></a>
+## 💬 A little more detail, just when you want it
+
+You might want the full explanation while debugging and a quick reply over coffee. Tell the assistant once and it can use that preference in future chats when the same situation comes up. **A request for this reply takes priority** and leaves your usual preferences intact.
+
+The built-in rules mainly recognize Chinese. Try the phrases on the left.
+
+| Say this in chat | What it asks for |
+| --- | --- |
+| 以后技术问题请详细解答 | 🛠️ Explain technical questions in detail. |
+| 以后聊天时回答简短一些 | ☕ Keep everyday chats brief. |
+| 我难过时请先听我说，不要急着给建议 | 🌧️ When I’m upset, listen first and give me time before offering advice. |
+| 这次只说结论 | 🍃 Just the bottom line this time. |
+
+Repeated feedback can turn into a suggestion. You decide whether to approve it. The first command gives a read-only, offline preview of the preferences for a question about a build error. The second lists procedural memories for review. [Managing reply preferences](docs/guides/response-preferences.zh.md) (Chinese).
+
+```sh
+picoclaw memory style "怎么排查编译报错？"
+picoclaw memory list --type procedural
+```
+
 <a id="privacy"></a>
 ## 🍃 You choose what stays
 
@@ -106,9 +127,9 @@ To enable chat, configure your own model. For OAuth login only, set `PICOCLAW_OP
 <a id="tests"></a>
 ## 🔎 Field notes
 
-On a Ryzen 7 8845HS, Lite with a 512 MiB database cap held **100,000 synthetic records without vectors**. The highest search P95 across four workloads was **4.52 ms**. Assembling memory context for a common query took **4.97 ms** at P95. These timings exclude model generation.
+On the original 16 held-out Chinese questions, **12** got the right first result or correctly returned nothing. Two rounds of tuning brought that to **14**, then **16**, on the same questions. These are regression results. New paraphrases can still slip through, and objects with the same name can be confused. [Method and limitations](pkg/memory/cognitive/RETRIEVAL.md).
 
-On 16 held-out Chinese questions, **12** got the right first result or correctly returned nothing. After tuning, **14** passed on the same questions. The system can still miss a paraphrase or retrieve a travel memory that says nothing about where you put the tickets. [See the methodology and misses](pkg/memory/cognitive/RETRIEVAL.md).
+**100,000-record retest** · On a Ryzen 7 8845HS in `lite` mode with a 512 MiB database cap and 100,000 synthetic records without vectors, the highest search P95 across four workloads was **4.18 ms**. Context assembly for a common query took **4.85 ms** at P95. Each workload ran 100 times. Timings exclude model generation.
 
 ```sh
 go test -tags goolm,stdjson ./pkg/memory/... ./pkg/session ./cmd/picoclaw/internal/memory

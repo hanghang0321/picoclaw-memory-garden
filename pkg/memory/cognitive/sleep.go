@@ -96,7 +96,7 @@ func (m *Manager) Maintain(ctx context.Context, s Scope, action string) (map[str
 		if err = ctx.Err(); err != nil {
 			return nil, err
 		}
-		if action == "reflect" || x.Change == "summary" || x.Change == "promotion" || strings.HasPrefix(x.Subject, "digest/") || x.Inferred || x.Type == Core || x.Pinned || suspicious(x.Content) || EmotionSignal(x.Content) {
+		if action == "reflect" || x.Feedback != "" || x.Change == "summary" || x.Change == "promotion" || strings.HasPrefix(x.Subject, "digest/") || x.Inferred || x.Type == Core || x.Pinned || suspicious(x.Content) || EmotionSignal(x.Content) {
 			continue
 		}
 		counts["inspected"]++
@@ -144,6 +144,14 @@ func (m *Manager) Maintain(ctx context.Context, s Scope, action string) (map[str
 			if x.Feedback != "" && (action == "reflect" || action == "sleep" && m.cfg.Reflection) {
 				p.Type = Procedural
 				p.Applicability = "conversation-style"
+				if x.Feedback == "response" {
+					dim := classify(x.Content, dimensions)
+					if dim == "" || x.Applicability == "" {
+						continue
+					}
+					p.Subject = responsePrefix + x.Applicability + "/" + dim
+					p.Applicability = x.Applicability
+				}
 			} else if strings.Contains(x.Content, "喜欢") && action != "reflect" && x.Feedback == "" && !anyOf(x.Content, "暂时", "今天", "这次", "此刻", "这会儿") {
 				p.Type = Semantic
 				if subject := preferenceSubject(x.Content); subject != "" {
@@ -161,6 +169,15 @@ func (m *Manager) Maintain(ctx context.Context, s Scope, action string) (map[str
 			return nil, err
 		}
 		for _, p := range candidates {
+			if responseRecord(p) {
+				var active bool
+				if err = tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM memories WHERE scope=? AND kind='procedural' AND status='active' AND sensitive=0 AND subject=?)`, key, p.Subject).Scan(&active); err != nil {
+					return nil, err
+				}
+				if active {
+					continue
+				}
+			}
 			// An existing candidate may already have been reviewed, approved
 			// or rejected. A later worker must honor that decision.
 			var exists bool

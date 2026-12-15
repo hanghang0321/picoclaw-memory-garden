@@ -106,11 +106,12 @@ func Sensitive(text string) bool {
 	if strings.Count(text, "-") >= 4 {
 		text = recordID.ReplaceAllString(text, "[record]")
 	}
-	return credential.MatchString(text)
+	return credential.MatchString(text) || containsCredential(text)
 }
 func NoRecord(text string) bool {
-	for _, v := range []string{"不要记录", "别记录", "不要记住", "不许记", "不要保存", "别记住", "临时对话", "别存", "do not remember", "don't save", "off the record"} {
-		if strings.Contains(strings.ToLower(text), v) {
+	text = strings.ToLower(strings.ReplaceAll(text, "’", "'"))
+	for _, v := range []string{"不要记录", "别记录", "不要记住", "不许记", "不要保存", "别记住", "临时对话", "别存", "别保存", "不要记下", "别记下", "不要存", "不保存", "别记到", "不要写入记忆", "不记入", "不记录", "不许保存", "不准记录", "不准保存", "do not remember", "don't remember", "do not save", "don't save", "don't store", "do not store", "off the record"} {
+		if strings.Contains(text, v) {
 			return true
 		}
 	}
@@ -137,19 +138,22 @@ func Estimate(text string) int {
 }
 
 type Turn struct {
-	Reply   string
-	barrier chan struct{}
-	Scope   Scope
-	User    string
-	Source  string
-	At      time.Time
+	// StyleOnly is set internally for neutral conditional preferences. Never
+	// retain the user's emotional state or the reply for these observations.
+	StyleOnly bool `json:",omitempty"`
+	Reply     string
+	barrier   chan struct{}
+	Scope     Scope
+	User      string
+	Source    string
+	At        time.Time
 }
 
 // Apply the same policy to newly observed turns and jobs recovered from an
 // older binary. Raw model reasoning must never enter the durable queue.
 func (m *Manager) permitted(t Turn) bool {
 	return t.User != "" && utf8.ValidString(t.User) && len(t.User) <= 16384 &&
-		!NoRecord(t.User) && !Sensitive(t.User) && !containsCredential(t.User) &&
+		!NoRecord(t.User) && !Sensitive(t.User) &&
 		(!EmotionSignal(t.User) || (t.Scope.Sensitive && m.cfg.EmotionalMemory))
 }
 
@@ -167,6 +171,17 @@ func (m *Manager) Observe(t Turn) error {
 	}
 	if _, err := t.Scope.key(); err != nil {
 		return err
+	}
+	t.StyleOnly = false
+	if EmotionSignal(t.User) && !(t.Scope.Sensitive && m.cfg.EmotionalMemory) {
+		if !m.cfg.AutoExtract {
+			return nil
+		}
+		clean, ok := neutralStyle(t.User)
+		if !ok {
+			return nil
+		}
+		t.User, t.Reply, t.StyleOnly = clean, "", true
 	}
 	if !m.permitted(t) {
 		return nil
@@ -302,7 +317,7 @@ func (m *Manager) runNext(ctx context.Context) bool {
 			return false
 		}
 	}
-	if !denied && !m.cfg.Temporary && m.cfg.Enabled {
+	if !denied && !m.cfg.Temporary && m.cfg.Enabled && !t.StyleOnly {
 		if err := m.recordTurn(ctx, tx, t); err != nil {
 			m.rememberFailure(err)
 			return false
@@ -313,6 +328,9 @@ func (m *Manager) runNext(ctx context.Context) bool {
 		return false
 	}
 	m.rememberScope(t.Scope)
+	if !denied && !t.StyleOnly && !t.Scope.Sensitive {
+		m.trackReply(t.Scope, safeReply(t.Reply))
+	}
 	return true
 }
 

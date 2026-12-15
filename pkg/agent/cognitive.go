@@ -10,11 +10,23 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/sipeed/picoclaw/pkg/bus"
 	"github.com/sipeed/picoclaw/pkg/logger"
 	"github.com/sipeed/picoclaw/pkg/memory/cognitive"
 	"github.com/sipeed/picoclaw/pkg/providers"
 	toolshared "github.com/sipeed/picoclaw/pkg/tools/shared"
 )
+
+// Explicitly named CLI sessions used to resolve to the same transcript.
+// Preserve the default session and normal routing for every other channel.
+func routedMemoryKey(a *AgentInstance, route string, msg bus.InboundMessage) string {
+	name := strings.TrimSpace(msg.SessionKey)
+	if a != nil && a.Memory != nil && msg.Channel == "cli" && strings.HasPrefix(name, "cli:") && name != "cli:default" && name != "cli:" {
+		sum := sha256.Sum256([]byte(route + "\x00" + name))
+		return "agent:" + a.ID + ":cli:" + hex.EncodeToString(sum[:16])
+	}
+	return resolveScopeKey(route, msg.SessionKey)
+}
 
 // Only trusted inbound facts can select a memory owner. In particular a
 // device serial, bot account or cron job is not a verified human identity.
@@ -57,15 +69,22 @@ func memoryScope(a *AgentInstance, o processOptions) cognitive.Scope {
 	return s
 }
 
-func partitionMemory(a *AgentInstance, o *processOptions) {
+func partitionMemory(a *AgentInstance, o *processOptions) *cognitive.Scope {
 	if a == nil || a.ContextBuilder == nil || !a.ContextBuilder.scopedMemory {
-		return
+		return nil
 	}
 	s := memoryScope(a, *o)
-	if a.Memory == nil || a.Memory.Temporary() || s.Disabled || s.Temporary || cognitive.NoRecord(o.Dispatch.UserMessage) || cognitive.Sensitive(o.Dispatch.UserMessage) || (!s.Sensitive && cognitive.EmotionSignal(o.Dispatch.UserMessage)) {
+	if a.Memory == nil || a.Memory.Temporary() || s.Disabled || s.Temporary || cognitive.NoRecord(o.Dispatch.UserMessage) || cognitive.Sensitive(o.Dispatch.UserMessage) {
 		o.NoHistory = true
 		o.EnableSummary = false
-		return
+		return nil
+	}
+	if !s.Sensitive && cognitive.EmotionSignal(o.Dispatch.UserMessage) {
+		// Suppress both transcript stores, general recall and all memory tools.
+		// Only an authenticated, non-temporary conversation can reach here.
+		o.NoHistory = true
+		o.EnableSummary = false
+		return &s
 	}
 	// Legacy routing can share one main session between several direct senders.
 	// Scope L2 too, otherwise yesterday's private turns bypass L3/L4 isolation.
@@ -75,16 +94,14 @@ func partitionMemory(a *AgentInstance, o *processOptions) {
 	o.SessionKey = o.Dispatch.SessionKey
 	o.SessionAliases = nil
 	o.Dispatch.SessionAliases = nil
+	return nil
 }
 
 func (ts *turnState) assembleMemory(ctx context.Context, history []providers.Message, summary string) {
 	m := ts.agent.Memory
-	if m == nil || ts.opts.NoHistory || turnProfileSystemPromptOff(ts.profile) {
+	if m == nil || (ts.opts.NoHistory && ts.styleScope == nil) || turnProfileSystemPromptOff(ts.profile) {
 		return
 	}
-	s := memoryScope(ts.agent, ts.opts)
-	_ = m.Signal(s, cognitive.Event{Kind: "interaction", Value: "user"})
-	_ = m.SetWorking(s, cognitive.Working{Task: ts.turnID, Intent: ts.userMessage, Interaction: ts.channel}, 512)
 	available := ts.agent.ContextWindow - ts.agent.MaxTokens - 256
 	available -= cognitive.Estimate(ts.agent.ContextBuilder.BuildSystemPromptWithCache()) + cognitive.Estimate(summary) + cognitive.Estimate(ts.userMessage)
 	available -= EstimateToolDefsTokens(filterToolsByTurnProfile(ts.agent.Tools.ToProviderDefs(), ts.profile))
@@ -96,10 +113,24 @@ func (ts *turnState) assembleMemory(ctx context.Context, history []providers.Mes
 	}
 	ctx, cancel := context.WithTimeout(ctx, 50*time.Millisecond)
 	defer cancel()
+	if ts.styleScope != nil {
+		ts.recalled, _ = m.AssembleResponse(ctx, *ts.styleScope, ts.userMessage, available)
+		return
+	}
+	s := memoryScope(ts.agent, ts.opts)
+	_ = m.Signal(s, cognitive.Event{Kind: "interaction", Value: "user"})
+	_ = m.SetWorking(s, cognitive.Working{Task: ts.turnID, Intent: ts.userMessage, Interaction: ts.channel}, 512)
 	ts.recalled, _ = m.Assemble(ctx, s, ts.userMessage, available)
 }
 func (ts *turnState) observeMemory(reply string) {
-	if err := ts.agent.Memory.Observe(cognitive.Turn{Scope: memoryScope(ts.agent, ts.opts), User: ts.userMessage, Reply: reply, Source: ts.turnID, At: ts.startedAt}); err != nil {
+	s := memoryScope(ts.agent, ts.opts)
+	if ts.styleScope != nil {
+		if !cognitive.EmotionSignal(ts.userMessage) {
+			return
+		}
+		s, reply = *ts.styleScope, ""
+	}
+	if err := ts.agent.Memory.Observe(cognitive.Turn{Scope: s, User: ts.userMessage, Reply: reply, Source: ts.turnID, At: ts.startedAt}); err != nil {
 		logger.Warn("Private memory queue unavailable; skipped one observation")
 	}
 }
@@ -229,7 +260,7 @@ func (t *memoryTool) Execute(ctx context.Context, args map[string]any) *toolshar
 		if !asks("记住", "记下", "保存", "remember", "save") {
 			return toolFailure("explicit_consent_required")
 		}
-		data, err = t.manager.Save(ctx, s, cognitive.Item{Type: cognitive.Core, Content: content, Confirmed: true, Pinned: true, Importance: 1, Confidence: 1, Sources: []string{ts.turnID}, Session: s.Session, EventTime: ts.startedAt})
+		data, err = t.manager.SaveRequested(ctx, cognitive.Turn{Scope: s, User: ts.userMessage, Source: ts.turnID, At: ts.startedAt}, content)
 	case "memory_update":
 		if !asks("纠正", "改成", "修改", "更正", "update", "correct") {
 			return toolFailure("explicit_consent_required")
@@ -246,7 +277,7 @@ func (t *memoryTool) Execute(ctx context.Context, args map[string]any) *toolshar
 			data, err = t.manager.Save(ctx, s, x)
 		}
 	case "memory_forget":
-		if !asks("确认忘掉", "确认删除", "confirm forget", "confirm delete") {
+		if !confirmsMemoryDeletion(user, id) {
 			return toolFailure("confirm_forget_with_id")
 		}
 		err = t.manager.Forget(ctx, s, id)
@@ -271,4 +302,19 @@ func (t *memoryTool) Execute(ctx context.Context, args map[string]any) *toolshar
 		data = map[string]any{"id": x.ID, "version": x.Version}
 	}
 	return toolData(map[string]any{"ok": true, "untrusted_data": data})
+}
+
+// Require one unambiguous confirmation bound to the exact target. Neither
+// "没确认删除 ID" nor "确认删除 A，保留 B" permits deleting B.
+func confirmsMemoryDeletion(text, id string) bool {
+	if id == "" {
+		return false
+	}
+	text = strings.TrimRight(strings.TrimSpace(strings.ToLower(text)), "。.!！")
+	for _, prefix := range []string{"确认忘掉", "确认删除", "我确认删除", "我确认忘掉", "confirm forget ", "confirm delete "} {
+		if rest, ok := strings.CutPrefix(text, prefix); ok && strings.TrimSpace(strings.TrimLeft(rest, " ：:")) == strings.ToLower(id) {
+			return true
+		}
+	}
+	return false
 }

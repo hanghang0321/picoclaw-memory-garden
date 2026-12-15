@@ -903,6 +903,19 @@ func (m *Manager) saveTx(ctx context.Context, tx *sql.Tx, s Scope, x Item) (Item
 	if x.Sensitivity == "" {
 		x.Sensitivity = "normal"
 	}
+	// Once the user gives a direct preference, old suggestions for that
+	// dimension may no longer be approved over it by an out-of-date client.
+	if x.ID == "" && responseRecord(x) && x.Status == "active" && x.Confirmed {
+		old, e := scanMemory(tx.QueryRowContext(ctx, "SELECT "+itemColumns+" FROM memories m WHERE m.scope=? AND m.kind=? AND m.sensitive=? AND m.subject=? AND m.status='candidate' LIMIT 1", key, Procedural, privateItem(x), canonical(x.Subject)))
+		if e == nil {
+			old.Status = "rejected"
+			if _, err = m.saveTx(ctx, tx, s, old); err != nil {
+				return Item{}, err
+			}
+		} else if !errors.Is(e, ErrNotFound) {
+			return Item{}, e
+		}
+	}
 	if x.Type == Emotional {
 		x.Sensitivity = "sensitive"
 	}

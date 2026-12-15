@@ -20,11 +20,14 @@ type Working struct {
 	Entities                                     map[string]string
 }
 type volatile struct {
-	scope   Scope
-	touched time.Time
-	ring    [32]Event
-	head    int
-	work    Working
+	scope            Scope
+	touched          time.Time
+	ring             [32]Event
+	head             int
+	work             Working
+	opening, closing string
+	repeated         bool
+	replyAt          time.Time
 }
 
 func (m *Manager) state(s Scope) (*volatile, error) {
