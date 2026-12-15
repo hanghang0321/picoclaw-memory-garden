@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 368" width="1280" height="368" role="img" aria-labelledby="title description">
+<title id="title">PicoClaw · Memory Garden</title>
+<desc id="description">A ginger kitten in a straw hat waters a tomato plant. Two smiling tomatoes and a tiny snail share a sunny garden.</desc>
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe1e2"/><stop offset=".54" stop-color="#fff3d6"/><stop offset="1" stop-color="#ffdfce"/></linearGradient>
+ <pattern id="dots" width="23" height="23" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.2" fill="#fff" opacity=".63"/></pattern>
+ <clipPath id="clip"><rect width="1280" height="368" rx="40"/></clipPath>
+ <g id="spark"><path d="M0-16Q2-3 14 0Q2 2 0 16Q-2 3-14 0Q-2-3 0-16Z" fill="#ffaf45"/></g>
+ <g id="heart"><path d="M0 14Q-23-1-12-10Q-4-14 0-5Q6-15 13-9Q21 0 0 14" fill="#f78490"/></g>
+ <g id="daisy" stroke="none"><g fill="#fffcee"><circle cx="0" cy="-9" r="7"/><circle cx="9" cy="-3" r="7"/><circle cx="6" cy="8" r="7"/><circle cx="-6" cy="8" r="7"/><circle cx="-9" cy="-3" r="7"/></g><circle r="6" fill="#ffb444"/></g>
+ <g id="tomato" stroke="#713f37" stroke-width="4" stroke-linejoin="round">
+ <path d="M0-39C60-59 78 41 9 50C-71 59-71-55 0-39Z" fill="#ff796c"/>
+ <path d="M-39-19q5-10 14-10" fill="none" stroke="#ffceb5" stroke-width="8" stroke-linecap="round"/>
+ <path d="M-29-39Q-18-49-6-45L-10-56Q-1-55 4-48Q15-57 24-51L15-43Q28-42 30-32L9-35L0-24L-8-36Z" stroke="#486452" fill="#88bf77" stroke-width="3"/>
+ <g fill="#633b33" stroke="none"><ellipse cx="-16" cy="4" rx="4" ry="6"/><ellipse cx="16" cy="4" rx="4" ry="6"/></g>
+ <path d="M-6 13q6 9 12 0" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+ <g fill="#ffb097" stroke="none"><ellipse cx="-28" cy="13" rx="8" ry="5"/><ellipse cx="28" cy="13" rx="8" ry="5"/></g></g>
+ <g id="leaf" stroke="#52775a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 0Q-5-42 60-39Q56 9 0 0Z" fill="#91cf8a"/><path d="M0 0L36-24" fill="none"/></g>
+</defs>
+<g clip-path="url(#clip)">
+<path d="M0 0H1280V368H0Z" fill="url(#sky)"/><path d="M0 0H1280V368H0Z" fill="url(#dots)"/>
+<g fill="#fff9ee"><path d="M-18 117q12-40 51-31q38-56 81 0q33-8 51 31ZM1115 95q5-28 35-25q30-53 78-8q21-29 68 7v26Z"/><path d="M820 61q9-21 24-17q22-35 51 1q14-3 22 16Z"/></g>
+<circle cx="1086" cy="33" r="20" fill="#ffcc74"/><g stroke="#ffbf58" stroke-width="4" stroke-linecap="round"><path d="M1086 3V-5M1086 62V70M1056 33H1048M1116 33H1124M1107 12L1113 6M1065 54L1059 60M1107 54L1113 60M1065 12L1059 6"/></g>
+<path d="M0 268Q144 220 327 278T695 304Q874 261 993 263Q1190 201 1280 236V368H0Z" fill="#c4dfac"/>
+<path d="M0 304Q208 271 440 321Q651 276 870 311Q1095 252 1280 297V368H0Z" fill="#e3ecc0"/>
+<g fill="#93c48d"><ellipse cx="223" cy="321" rx="159" ry="17" opacity=".52"/><ellipse cx="1077" cy="324" rx="136" ry="14" opacity=".6"/>
+<path d="M400 337q-26-35 5-14q2-40 13 1q32-25 6 11ZM1194 282q-40-55 3-22q-4-63 13-14q46-44 9 36ZM25 324Q-6 284 29 308Q24 265 42 301Q84 269 52 324Z"/></g>
+<g stroke="#704638" stroke-linejoin="round" stroke-linecap="round" stroke-width="4.5">
+<path d="M123 293Q41 294 54 237Q63 212 84 226Q98 234 88 252Q88 260 127 260" fill="#ffba7c"/>
+<path d="M115 287Q102 211 185 203Q258 197 264 287V306H117Z" fill="#fff6df"/>
+<path d="M118 243Q132 230 155 235L166 252H207L216 229L246 240L254 304Q190 320 110 302Z" fill="#68b6a8"/>
+<path d="M165 268H207V278Q187 303 165 278Z" fill="#afe0c1" stroke-width="3"/>
+<g fill="#fff8e9"><ellipse cx="144" cy="305" rx="31" ry="18"/><ellipse cx="230" cy="305" rx="29" ry="18"/></g>
+<path d="M93 147Q71 61 103 78L149 108Q178 91 214 108L255 81Q282 62 270 147Q319 237 189 239Q52 242 93 147Z" fill="#ffca8d"/>
+<path d="M90 171Q119 140 157 158Q180 182 211 160Q256 136 280 178Q288 238 185 237Q86 237 90 171" fill="#fff9ea" stroke="none"/>
+<path d="M164 137l6 12m18-14v16m22-14-6 13" stroke="#d78a59" stroke-width="7"/>
+<g transform="rotate(-8 181 106)">
+<path d="M99 111C92 17 234 12 248 106Z" fill="#ffd37f"/>
+<path d="M105 92q66-12 137-4l6 22H99Z" fill="#e88779"/>
+<ellipse cx="177" cy="117" rx="119" ry="17" fill="#ffe199"/>
+<use xlink:href="#daisy" transform="translate(126 94) scale(1.25)"/></g>
+<g stroke="none" fill="#59332e"><ellipse cx="150" cy="180" rx="7" ry="10"/><ellipse cx="229" cy="180" rx="7" ry="10"/>
+<circle cx="152" cy="176" r="2.6" fill="white"/><circle cx="231" cy="176" r="2.6" fill="white"/>
+<ellipse cx="129" cy="196" rx="15" ry="9" fill="#ffaca1"/><ellipse cx="250" cy="196" rx="15" ry="9" fill="#ffaca1"/></g>
+<path d="M184 190q5-3 11 0q-5 9-11 0Z" fill="#8c5544" stroke-width="3"/>
+<path d="M189 194q-6 13-15 4m15-4q6 13 15 4M94 187l-26-8m28 18-30 3m213-15 21-9m-23 19 26 4" fill="none" stroke-width="3.4"/>
+<g transform="rotate(13 286 265)">
+<path d="M272 237Q215 224 235 265L266 268" fill="none" stroke-width="13"/><path d="M272 237Q215 224 235 265L266 268" fill="none" stroke="#8dcfdd" stroke-width="6"/>
+<path d="M262 228H321L315 254L352 225L363 242L319 290H262Z" fill="#99dce5"/>
+<path d="M342 225l13-11 19 28-16 6z" fill="#f9c264"/>
+<path d="M263 229H322" stroke-width="7"/><use xlink:href="#heart" transform="translate(289 260) scale(.75)"/></g>
+<ellipse cx="235" cy="252" rx="23" ry="18" fill="#fff4dc" transform="rotate(-21 235 252)"/>
+<ellipse cx="128" cy="259" rx="19" ry="25" fill="#fff4dc" transform="rotate(-29 128 259)"/>
+</g>
+<g stroke="#71b5cf" stroke-width="7" stroke-linecap="round"><path d="M378 260l8 3m-19 5 7 6m19 3 5 6m-21 4 2 7m28 1 3 6"/></g>
+<g stroke="#527959" stroke-linecap="round" fill="none" stroke-width="9"><path d="M1077 248Q1088 193 1064 122Q1045 71 1014 78M1071 145Q1115 102 1137 144M1061 116Q1025 92 1008 138"/></g>
+<use xlink:href="#leaf" transform="translate(1064 119)rotate(-9) scale(-1.35 1.3)"/>
+<use xlink:href="#leaf" transform="translate(1063 109)rotate(8) scale(1.4)"/>
+<use xlink:href="#leaf" transform="translate(1080 226)rotate(19) scale(1.57)"/>
+<use xlink:href="#leaf" transform="translate(1082 219)rotate(-29) scale(-1.3 1.3)"/>
+<use xlink:href="#tomato" transform="translate(1003 175)rotate(-13) scale(1.11)"/>
+<use xlink:href="#tomato" transform="translate(1144 170)rotate(10) scale(.95)"/>
+<g stroke="#78473b" stroke-width="4.5" stroke-linejoin="round"><path d="M996 247H1154L1138 308Q1135 323 1117 323H1032Q1015 321 1012 307Z" fill="#ec987b"/>
+<rect x="985" y="231" width="182" height="32" rx="12" fill="#ffbc91"/>
+<path d="M1010 274H1146L1143 284H1013Z" fill="#db7968" stroke="none"/>
+<use xlink:href="#daisy" transform="translate(1079 296) scale(1.15)"/></g>
+<g transform="translate(900 318)" stroke="#765046" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M54 4Q35-3 11-5L-6-16Q-10-32-21-29Q-40-25-24 1Q-18 20 54 4Z" fill="#ffdb87"/>
+<path d="M-16-27l-3-9M-27-26l-6-5" fill="none"/><circle cx="-25" cy="-15" r="2"/>
+<circle cx="15" cy="-18" r="23" fill="#ffa6ab"/><path d="M13-17q-2 8 7 4q9-8 0-15q-21-9-20 13q2 13 16 15" fill="none"/></g>
+<use xlink:href="#daisy" x="71" y="328"/><use xlink:href="#daisy" x="783" y="332"/><use xlink:href="#daisy" x="1221" y="293"/>
+<use xlink:href="#spark" x="349" y="152"/><use xlink:href="#spark" x="927" y="87"/><use xlink:href="#spark" x="1230" y="181"/>
+<use xlink:href="#heart" transform="translate(301 79) rotate(18)"/><use xlink:href="#heart" transform="translate(918 227) rotate(-18) scale(.7)"/>
+<g text-anchor="middle" font-family="Trebuchet MS,DejaVu Sans,Arial,sans-serif" font-weight="bold" stroke-linejoin="round">
+<rect x="518" y="65" width="244" height="56" rx="28" fill="#fffdf1" stroke="#eeb09a" stroke-width="2.5"/>
+<use xlink:href="#heart" transform="translate(551 93) scale(.55)"/><use xlink:href="#heart" transform="translate(729 93) scale(.55)"/>
+<text x="640" y="102" font-size="26" letter-spacing="2" fill="#875143">PicoClaw</text>
+<g font-size="65" letter-spacing="-2">
+<text x="640" y="209" fill="#edac9e" stroke="#edac9e" stroke-width="14" textLength="546" lengthAdjust="spacingAndGlyphs">Memory Garden</text>
+<text x="640" y="202" fill="#694338" stroke="#fffdf2" stroke-width="14" paint-order="stroke" textLength="546" lengthAdjust="spacingAndGlyphs">Memory Garden</text>
+</g>
+<g fill="#6e8462" font-size="17" letter-spacing="4"><text x="640" y="260">GROW  ·  RECALL  ·  EDIT</text></g></g>
+<use xlink:href="#daisy" x="455" y="254"/><use xlink:href="#daisy" x="824" y="254"/>
+</g></svg>

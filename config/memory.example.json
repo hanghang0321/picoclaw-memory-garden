@@ -1,0 +1,59 @@
+{
+  "version": 3,
+  "memory": {
+    "enabled": true,
+    "profile": "balanced",
+    "backend": "sqlite",
+    "recent_days": 7,
+    "max_context_tokens": 4500,
+    "max_mb": 512,
+    "auto_extract": true,
+    "auto_consolidate": true,
+    "reflection": true,
+    "emotional_memory": false,
+    "relational_memory": true,
+    "prospective_memory": true,
+    "dynamic_forgetting": true,
+    "temporary": false,
+    "allow_cloud": false,
+    "sensitive_days": 30,
+    "max_daily_calls": 12,
+    "max_daily_tokens": 24000,
+    "retrieval": {
+      "top_k": 8,
+      "min_score": 0.35,
+      "hybrid_search": true,
+      "mmr": true,
+      "weights": [
+        0.35,
+        0.15,
+        0.15,
+        0.1,
+        0.1,
+        0.1,
+        0.05
+      ]
+    },
+    "embedding": {
+      "enabled": false,
+      "provider": "openai-compatible",
+      "model": "",
+      "base_url": "",
+      "key_env": "PICOCLAW_EMBEDDING_KEY",
+      "timeout_ms": 120
+    },
+    "extraction": {
+      "enabled": false,
+      "provider": "rules",
+      "model": "",
+      "base_url": "",
+      "key_env": "PICOCLAW_EXTRACTION_KEY",
+      "timeout_ms": 8000
+    },
+    "sleep_cycle": {
+      "enabled": true,
+      "idle_minutes": 30,
+      "schedule": "0 3 * * *"
+    }
+  }
+}
